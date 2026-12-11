@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Estimate your purchase return deadline in seconds. Keep track of return windows with NEW.">
+<title>NEW — Return Deadline Calculator</title>
+<style>
+:root{--blue:#4169e1;--navy:#14213d;--bg:#f7f9fc;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.55 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px max(6vw,20px);background:white;border-bottom:1px solid #e8edf5;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.35rem;font-weight:800;letter-spacing:.08em;color:var(--blue)}header span{font-size:.9rem;color:var(--muted)}
+main{max-width:760px;margin:58px auto;padding:0 20px}.eyebrow{color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.08;margin:12px 0}p{color:var(--muted)}
+.panel{margin-top:30px;background:white;border:1px solid #e6ebf3;border-radius:20px;padding:clamp(22px,5vw,36px);box-shadow:0 12px 35px #14213d0b}
+label{display:block;font-weight:650;margin:18px 0 7px}input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;color:var(--navy);background:white}
+button{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;font:700 1rem inherit;padding:15px;margin-top:24px;cursor:pointer}button:hover{filter:brightness(.94)}
+.result{display:none;margin-top:22px;padding:20px;border-radius:12px;background:#eef3ff}.result strong{display:block;font-size:1.7rem;color:var(--blue);margin-top:4px}
+.note{font-size:.88rem;margin-top:20px}.fine{font-size:.82rem;margin-top:26px;border-top:1px solid #e8edf5;padding-top:18px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:25px}
+</style>
+</head>
+<body>
+<header><div class="logo">NEW</div><span>Purchase Organizer</span></header>
+<main>
+<div class="eyebrow">A simpler way to stay organized</div>
+<h1>When is your return deadline?</h1>
+<p>Enter your purchase date and the return period provided by the seller. NEW will estimate the last calendar day of your return window.</p>
+<section class="panel" aria-label="Return deadline calculator">
+<label for="store">Store or seller (optional)</label>
+<input id="store" type="text" placeholder="e.g. Example Store" autocomplete="organization">
+<label for="purchase">Purchase date</label>
+<input id="purchase" type="date" required>
+<label for="days">Return period (calendar days)</label>
+<input id="days" type="number" min="1" max="365" value="30" required>
+<button id="calculate" type="button">Calculate my deadline</button>
+<div class="result" id="result" aria-live="polite"><span id="resultLabel">Estimated return deadline</span><strong id="dateOutput"></strong><div id="storeOutput"></div></div>
+<p class="note">This is an estimate based on the number of calendar days you enter. Some sellers count days differently or use business days.</p>
+<div class="fine">Always confirm the return deadline and conditions in the seller’s official policy or your receipt. Holidays, delivery dates, product exclusions and local rules may affect your actual deadline.</div>
+</section>
+<p class="fine">NEW is an early prototype. Your entries are used only in this page and are not sent to a server or saved by this tool. No account, cloud storage, receipt storage or automatic reminders are currently provided.</p>
+</main>
+<footer>© <span id="year"></span> NEW — Purchase Organizer</footer>
+<script>
+const purchase=document.getElementById('purchase');
+const today=new Date();purchase.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+document.getElementById('year').textContent=today.getFullYear();
+document.getElementById('calculate').addEventListener('click',()=>{
+ const days=Number(document.getElementById('days').value);
+ if(!purchase.value||!Number.isInteger(days)||days<1||days>365){alert('Please enter a purchase date and a return period from 1 to 365 days.');return;}
+ const [y,m,d]=purchase.value.split('-').map(Number);
+ const deadline=new Date(y,m-1,d);deadline.setDate(deadline.getDate()+days);
+ const formatted=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'long',day:'numeric'}).format(deadline);
+ document.getElementById('dateOutput').textContent=formatted;
+ const store=document.getElementById('store').value.trim();
+ document.getElementById('storeOutput').textContent=store?'For: '+store:'';
+ document.getElementById('result').style.display='block';
+});
+</script>
+</body></html>
